@@ -109,7 +109,7 @@
         )
 
         if (Test-Path $local) {
-            [IO.File]::Replace($temp, $local, $null)
+            [IO.File]::Replace($temp, $local, [NullString]::Value)
         }
         else {
             [IO.File]::Move($temp, $local)
