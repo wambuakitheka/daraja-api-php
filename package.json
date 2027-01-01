@@ -1,0 +1,13 @@
+{
+  "name": "daraja-api-php",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "css:build": "tailwindcss -i ./assets/input.css -o ./public/assets/app.css --minify",
+    "css:watch": "tailwindcss -i ./assets/input.css -o ./public/assets/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
+  }
+}

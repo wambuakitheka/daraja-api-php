@@ -1,0 +1,71 @@
+.payment-progress {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    max-width: calc(100vw - 48px);
+    padding: 18px 22px;
+    border: 1px solid #c7d2fe;
+    border-radius: 15px;
+    background: #ffffff;
+    color: #312e81;
+    box-shadow: 0 12px 40px #0f172a26;
+    font-size: 14px;
+}
+
+.payment-progress[hidden] {
+    display: none;
+}
+
+.payment-progress strong {
+    display: block;
+    font-weight: 650;
+}
+
+.payment-progress p {
+    margin-top: 4px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.payment-spinner {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 25px;
+    height: 25px;
+    border: 3px solid #c7d2fe;
+    border-top-color: #4f46e5;
+    border-radius: 50%;
+    animation: payment-spin .8s linear infinite;
+}
+
+.button-spinner {
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    vertical-align: middle;
+    border-width: 2px;
+    border-color: currentColor transparent currentColor currentColor;
+}
+
+@keyframes payment-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .payment-spinner {
+        animation: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .payment-progress {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        max-width: none;
+    }
+}
