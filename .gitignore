@@ -11,3 +11,4 @@ config.local.*
 *.log
 public/assets/app.css
 .DS_Store
+!.env.example

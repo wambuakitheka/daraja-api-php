@@ -76,26 +76,46 @@ The utility prompts for:
 
 Secrets are not echoed. Existing values can be retained by pressing
 Enter. The utility verifies OAuth before saving credentials to
-config.local.json.
+.env.
 
 OAuth verification authenticates the application. It does not
 independently validate the shortcode, passkey or STK delivery.
 
 The callback origin can initially be left blank.
 
-On other operating systems, copy config.example.json to
-config.local.json and populate it privately.
+On other operating systems, copy .env.example to
+.env and populate it privately.
 
 | Configuration field | Meaning |
 | --- | --- |
-| consumer_key | Sandbox application's OAuth key |
-| consumer_secret | Sandbox application's OAuth secret |
-| shortcode | Business identifier for sandbox testing |
-| passkey | M-Pesa Express password-signing credential |
-| callback_base | Public HTTPS origin of callback-only listener |
+| DARAJA_CONSUMER_KEY | Sandbox application's OAuth key |
+| DARAJA_CONSUMER_SECRET | Sandbox application's OAuth secret |
+| DARAJA_SHORTCODE | Business identifier for sandbox testing |
+| DARAJA_PASSKEY | M-Pesa Express password-signing credential |
+| DARAJA_CALLBACK_BASE_URL | Public HTTPS origin of callback-only listener |
 
 The private configuration is plaintext on the local disk.
 Restrict file access and do not share it, commit it or log it.
+
+## Environment file conventions
+
+The tracked .env.example contains public sandbox defaults and blank
+credential placeholders. The private .env is ignored by Git and loaded
+by the application at startup (Express) or per request (PHP).
+
+Use KEY=value entries. Values may be unquoted, single-quoted literal
+strings, or double-quoted strings with JSON escaping. Values are never
+interpolated or executed as shell commands. The private setup utility
+writes the file atomically after OAuth verification.
+
+The Daraja variable names match the WambuLabs Django integration.
+The sandbox host remains fixed: changing environment values does not
+enable production payments. The optional trusted CA certificate bundle
+config.local.ca.pem is separate from the credentials and is also ignored.
+
+For a new clone on any platform, copy .env.example to .env, then fill
+the values privately or run the Windows configuration utility. Never
+copy real credentials back into .env.example.
 
 ## Start the callback listener
 
@@ -291,7 +311,7 @@ No real STK requests or money transfers are initiated.
 ## Moving from sandbox to live
 
 This repository deliberately supports sandbox only. Adding live
-credentials to config.local.json does not activate production.
+credentials to .env does not activate production.
 
 ### 1. Obtain an approved merchant payment facility
 

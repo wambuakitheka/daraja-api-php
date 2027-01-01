@@ -7,26 +7,70 @@ const SANDBOX_URL = 'https://sandbox.safaricom.co.ke';
 
 date_default_timezone_set('Africa/Nairobi');
 
-function config(): array
+function parse_daraja_env(string $text): array
 {
-    $local = ROOT . '/config.local.json';
+    if (str_starts_with($text, "\xEF\xBB\xBF")) {
+        $text = substr($text, 3);
+    }
 
-    $file = is_file($local)
-        ? $local
-        : ROOT . '/config.example.json';
+    $values = [];
 
-    $values = json_decode(
-        file_get_contents($file),
-        true,
-        16,
-        JSON_THROW_ON_ERROR
-    );
+    foreach (preg_split('/\r\n|\n|\r/', $text) as $raw) {
+        $line = trim($raw);
 
-    if (!is_array($values)) {
-        throw new RuntimeException('Invalid configuration.');
+        if ($line === '' || str_starts_with($line, '#')) {
+            continue;
+        }
+
+        if (!preg_match('/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/D', $line, $match)
+            || array_key_exists($match[1], $values)) {
+            throw new RuntimeException('Invalid .env syntax or duplicate variable.');
+        }
+
+        $value = trim($match[2]);
+
+        if (str_starts_with($value, '"')) {
+            try {
+                $value = json_decode($value, true, 16, JSON_THROW_ON_ERROR);
+            } catch (JsonException) {
+                throw new RuntimeException('Invalid quoted .env value.');
+            }
+
+            if (!is_string($value)) {
+                throw new RuntimeException('Invalid quoted .env value.');
+            }
+        } elseif (str_starts_with($value, "'")) {
+            if (strlen($value) < 2 || !str_ends_with($value, "'")) {
+                throw new RuntimeException('Invalid quoted .env value.');
+            }
+
+            $value = substr($value, 1, -1);
+        } else {
+            $value = trim(preg_replace('/\s+#.*$/', '', $value));
+        }
+
+        $values[$match[1]] = $value;
     }
 
     return $values;
+}
+
+function config_from_env(array $values): array
+{
+    return [
+        'consumer_key' => $values['DARAJA_CONSUMER_KEY'] ?? '',
+        'consumer_secret' => $values['DARAJA_CONSUMER_SECRET'] ?? '',
+        'shortcode' => ($values['DARAJA_SHORTCODE'] ?? '') ?: '174379',
+        'passkey' => $values['DARAJA_PASSKEY'] ?? '',
+        'callback_base' => $values['DARAJA_CALLBACK_BASE_URL'] ?? '',
+    ];
+}
+
+function config(): array
+{
+    $local = ROOT . '/.env';
+    $file = is_file($local) ? $local : ROOT . '/.env.example';
+    return config_from_env(parse_daraja_env(file_get_contents($file)));
 }
 
 function valid_origin(mixed $value): bool

@@ -296,5 +296,32 @@ expect(
     'Dashboard progress indicators integrated'
 );
 
+$envSecret = 'abc#= $ " \\ value';
+$dotenvText = implode("\n", [
+    '# sandbox',
+    'DARAJA_CONSUMER_KEY=test-key',
+    'DARAJA_CONSUMER_SECRET=' . json_encode($envSecret),
+    'DARAJA_SHORTCODE=174379',
+    "DARAJA_PASSKEY='literal#key'",
+    'DARAJA_CALLBACK_BASE_URL=',
+]);
+
+$envConfig = config_from_env(parse_daraja_env($dotenvText));
+
+expect(
+    $envConfig['consumer_secret'] === $envSecret
+        && $envConfig['passkey'] === 'literal#key'
+        && $envConfig['callback_base'] === '',
+    'Dotenv preserves quoted secrets and placeholders'
+);
+
+$duplicateRejected = false;
+try {
+    parse_daraja_env("DARAJA_PASSKEY=a\nDARAJA_PASSKEY=b");
+} catch (RuntimeException) {
+    $duplicateRejected = true;
+}
+expect($duplicateRejected, 'Duplicate dotenv variables rejected');
+
 echo "\nALL $count TESTS PASSED\n";
 echo "Tests used mocked provider responses and in-memory SQLite.\n";
