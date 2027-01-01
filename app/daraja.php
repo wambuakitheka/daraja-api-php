@@ -36,6 +36,20 @@ function request_json(
         CURLOPT_SSL_VERIFYHOST => 2,
     ];
 
+    // Use an explicitly installed trusted CA bundle when available.
+    // Otherwise use Windows native certificate roots when supported.
+    // Peer and hostname verification remain enabled in every case.
+    $localCa = ROOT . '/config.local.ca.pem';
+
+    if (is_file($localCa)) {
+        $options[CURLOPT_CAINFO] = $localCa;
+    } elseif (
+        PHP_OS_FAMILY === 'Windows'
+        && defined('CURLSSLOPT_NATIVE_CA')
+    ) {
+        $options[CURLOPT_SSL_OPTIONS] = CURLSSLOPT_NATIVE_CA;
+    }
+
     if ($basic !== null) {
         $options[CURLOPT_HTTPAUTH] = CURLAUTH_BASIC;
         $options[CURLOPT_USERPWD] = $basic[0] . ':' . $basic[1];
@@ -62,8 +76,16 @@ function request_json(
         $body = curl_exec($curl);
         $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 
-        if ($body === false || $status < 200 || $status >= 300) {
-            throw new DarajaError('Daraja request unsuccessful or uncertain.');
+        if ($body === false) {
+            throw new DarajaError(
+                'HTTPS transport failed. cURL code: ' . curl_errno($curl)
+            );
+        }
+
+        if ($status < 200 || $status >= 300) {
+            throw new DarajaError(
+                'Daraja request unsuccessful. HTTP status: ' . $status
+            );
         }
 
         $result = json_decode($body, true, 32, JSON_THROW_ON_ERROR);

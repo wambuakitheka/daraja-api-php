@@ -390,6 +390,30 @@ to server and tunnel logs.
 The application uses a same-origin dashboard referrer policy and
 retains a no-referrer policy on the callback-only listener.
 
+## HTTPS certificate troubleshooting
+
+PHP installations using OpenSSL on Windows may require an
+appropriate trusted certificate authority bundle.
+
+If PHP reports cURL error 60, verify the trusted CA configuration.
+The application accepts an optional local CA bundle at:
+
+    config.local.ca.pem
+
+Use a maintained, trusted CA bundle. The local bundle is excluded
+from Git.
+
+When a local bundle is absent, Windows native trusted certificates
+are used when supported by the installed PHP cURL library.
+
+TLS peer verification and hostname verification remain enabled.
+
+Never resolve certificate errors by disabling SSL verification.
+
+The OAuth verification utility reports safe transport error codes
+or HTTP status codes without displaying credentials, access tokens
+or provider response bodies.
+
 ## Official resources
 
 - https://developer.safaricom.co.ke/
@@ -397,6 +421,7 @@ retains a no-referrer policy on the callback-only listener.
 - https://developer.safaricom.co.ke/apis/MpesaExpressQuery
 - https://org.ke.m-pesa.com/
 - https://www.php.net/features.commandline.webserver
+- https://www.php.net/curl.constants
 
 ## License
 

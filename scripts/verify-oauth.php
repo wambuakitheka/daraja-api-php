@@ -27,6 +27,9 @@ try {
 
     echo "Sandbox OAuth credentials: VERIFIED\n";
 
+} catch (DarajaError $error) {
+    fwrite(STDERR, $error->getMessage() . PHP_EOL);
+    exit(1);
 } catch (Throwable) {
     fwrite(STDERR, "OAuth or configuration verification failed.\n");
     exit(1);
